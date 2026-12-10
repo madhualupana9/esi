@@ -392,9 +392,9 @@ function FAQ() {
           <div className="faq-help"><strong>{site.faqIntro.helpTitle}</strong><span>{site.faqIntro.helpDescription}</span><a href={phoneHref} onClick={trackCall}><Phone size={15} />{site.phone}</a></div>
         </aside>
         <GlassCard className="faq-list">
-          {site.faqs.map((faq, index) => <div className="faq-item" key={faq.question}>
+          {site.faqs.map((faq, index) => <div className={`faq-item${open === index ? " is-open" : ""}`} key={faq.question}>
             <button type="button" aria-expanded={open === index} aria-controls={`faq-answer-${index}`} onClick={() => setOpen((current) => current === index ? -1 : index)}>
-              <span>{faq.question}</span><motion.span className={`faq-plus${open === index ? " is-open" : ""}`} aria-hidden="true" animate={{ rotate: open === index ? 45 : 0 }} transition={{ duration: 0.18 }}>+</motion.span>
+              <span className="faq-question-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><span className="faq-question-text">{faq.question}</span><motion.span className={`faq-plus${open === index ? " is-open" : ""}`} aria-hidden="true" animate={{ rotate: open === index ? 45 : 0 }} transition={{ duration: 0.18 }}>+</motion.span>
             </button>
             <AnimatePresence initial={false}>
               {open === index && <motion.div id={`faq-answer-${index}`} className="faq-answer" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24, ease: "easeOut" }}>
