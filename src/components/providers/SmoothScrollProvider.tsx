@@ -82,11 +82,13 @@ export function SmoothScrollProvider({ children }: Readonly<{ children: ReactNod
       try {
         storedOverride = window.localStorage.getItem("forceMotion") === "1";
       } catch {}
-      const queryOverride = new URLSearchParams(window.location.search).get("motion") === "on";
+      const motionOverride = new URLSearchParams(window.location.search).get("motion");
+      const queryOverride = motionOverride === "on";
+      const queryLite = motionOverride === "lite";
       const forced = queryOverride || storedOverride;
-      const reason: MotionReason = queryOverride ? "query-override" : storedOverride ? "storage-override" : media.matches ? "os-reduce" : "default";
-      setPreference({ ready: true, reduced: media.matches, forced, reason });
-      if (process.env.NODE_ENV === "development" && media.matches && !forced) console.info("Motion tier: lite (os-reduce)");
+      const reason: MotionReason = queryOverride ? "query-override" : queryLite ? "query-lite" : storedOverride ? "storage-override" : media.matches ? "os-reduce" : "default";
+      setPreference({ ready: true, reduced: media.matches || queryLite, forced, reason });
+      if (process.env.NODE_ENV === "development" && !forced) console.info(`Motion tier: ${media.matches || queryLite ? `lite (${reason})` : `full (${reason})`}`);
     };
     readPreference();
     media.addEventListener("change", readPreference);

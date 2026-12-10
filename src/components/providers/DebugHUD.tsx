@@ -12,6 +12,7 @@ type DebugSnapshot = {
   scrollTriggers: number;
   canvasCount: number;
   motionTier: MotionTier;
+  motionReason: string;
   heroFallback: boolean;
   heroCanvas: boolean;
   heroTier: "high" | "medium" | "low" | "fallback";
@@ -19,6 +20,11 @@ type DebugSnapshot = {
   heroFlow: number;
   heroFps: number;
   heroPaused: boolean;
+  acDisplay: number;
+  acTarget: number;
+  acCounting: boolean;
+  airflowCoverage: number;
+  stageGradient: number;
 };
 
 declare global {
@@ -28,8 +34,9 @@ declare global {
 }
 
 export function DebugHUD() {
-  const { isReady, motionTier, snapshot } = useLenis();
+  const { isReady, motionTier, motionReason, snapshot } = useLenis();
   const [metrics, setMetrics] = useState<DebugSnapshot | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -43,7 +50,13 @@ export function DebugHUD() {
         scrollTriggers: ScrollTrigger.getAll().length,
         canvasCount: document.querySelectorAll("canvas").length,
         motionTier,
+        motionReason,
         heroFallback: Boolean(document.querySelector(".hero-scene .scene-fallback")),
+        acDisplay: heroState.displayTemp,
+        acTarget: heroState.targetTemp,
+        acCounting: heroState.displayTemp !== heroState.targetTemp,
+        airflowCoverage: heroDebug.airflowCoverage,
+        stageGradient: heroState.temp,
         heroCanvas: heroDebug.canvas,
         heroTier: heroDebug.tier,
         heroTemp: Math.round(heroState.temp * 100) / 100,
@@ -62,22 +75,30 @@ export function DebugHUD() {
       window.clearInterval(timer);
       delete window.__debug;
     };
-  }, [isReady, motionTier, snapshot]);
+  }, [isReady, motionReason, motionTier, snapshot]);
 
   if (process.env.NODE_ENV !== "development" || !metrics) return null;
 
   return (
-    <aside className="debug-hud" aria-label="Animation runtime diagnostics" aria-live="polite">
-      <span>Lenis: {metrics.lenis ? "on" : "off"}</span>
-      <span>Y: {metrics.lenisScroll}</span>
-      <span>Triggers: {metrics.scrollTriggers}</span>
-      <span>Canvas: {metrics.canvasCount}</span>
-      <span>Motion: {metrics.motionTier}</span>
-      <span>Hero: {metrics.heroTier}</span>
-      <span>Temp: {metrics.heroTemp}</span>
-      <span>Flow: {metrics.heroFlow}</span>
-      <span>FPS: {metrics.heroFps}</span>
-      <span>Paused: {metrics.heroPaused ? "yes" : "no"}</span>
+    <aside className={`debug-hud${expanded ? " is-expanded" : ""}`} aria-label="Animation runtime diagnostics">
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+        Motion: {metrics.motionTier} · Hero: {metrics.heroTier} · FPS: {metrics.heroFps}
+      </button>
+      {expanded && <div className="debug-hud-details">
+        <span>Lenis: {metrics.lenis ? "on" : "off"}</span>
+        <span>Y: {metrics.lenisScroll}</span>
+        <span>Triggers: {metrics.scrollTriggers}</span>
+        <span>Canvas: {metrics.canvasCount}</span>
+        <span>Motion: {metrics.motionTier} ({metrics.motionReason})</span>
+        <span>Hero: {metrics.heroTier}</span>
+        <span>Temp: {metrics.heroTemp}</span>
+        <span>Flow: {metrics.heroFlow}</span>
+        <span>FPS avg: {metrics.heroFps}</span>
+        <span>AC: {metrics.acDisplay} → {metrics.acTarget} ({metrics.acCounting ? "counting" : "steady"})</span>
+        <span>Air coverage: {metrics.airflowCoverage}%</span>
+        <span>Stage temp: {metrics.stageGradient}</span>
+        <span>Paused: {metrics.heroPaused ? "yes" : "no"}</span>
+      </div>}
     </aside>
   );
 }

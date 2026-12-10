@@ -1684,3 +1684,74 @@ html[data-motion-mode="none"] *, html[data-motion-mode="none"] *::before, html[d
   .hero-backdrop span { animation: none; }
 }
 .hero.hero-animation-paused .hero-backdrop span, .hero.hero-animation-paused .hero h1 em::after { animation-play-state: paused; }
+
+.hero { --hero-temp: .43; }
+.hero-scene { height: min(600px, 46vw); min-height: 420px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); border-radius: 36px; background: radial-gradient(ellipse at 51% 42%, rgba(56,189,248,.2), transparent 42%), radial-gradient(ellipse at 48% 88%, rgba(34,211,238,.16), transparent 38%), linear-gradient(145deg, color-mix(in srgb, #2b1630 calc(100% - var(--hero-temp) * 100%), #07123f calc(var(--hero-temp) * 100%)) 0%, color-mix(in srgb, #7a3b2e calc(100% - var(--hero-temp) * 100%), #0b2a8f calc(var(--hero-temp) * 100%)) 44%, color-mix(in srgb, #c2682b calc(100% - var(--hero-temp) * 100%), #1d6fe8 calc(var(--hero-temp) * 100%)) 78%, color-mix(in srgb, #e59753 calc(100% - var(--hero-temp) * 100%), #38bdf8 calc(var(--hero-temp) * 100%))); box-shadow: 0 32px 80px rgba(15,58,142,.22), inset 0 1px 0 rgba(255,255,255,.24); }
+.hero-scene::before { position: absolute; z-index: 0; inset: 1px; border-radius: inherit; content: ""; pointer-events: none; background: linear-gradient(150deg, rgba(2,10,30,.28), rgba(2,10,30,.12) 60%, rgba(2,10,30,.32)), repeating-linear-gradient(90deg, transparent 0 30px, rgba(255,255,255,.026) 31px, transparent 32px), radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.17), transparent 46%); }
+.hero-scene::after { z-index: 2; }
+.hero-scene-canvas { z-index: 1; }
+.hero-scene-canvas canvas { display: block; }
+.hero-scene > .scene-fallback { z-index: 1; min-height: 0; background: transparent; }
+.hero-scene-chips { z-index: 4; }
+.hero-scene-chips span { min-height: 38px; padding-inline: 13px; border-color: rgba(255,255,255,.28); border-radius: 14px; color: #effaff; background: rgba(3,19,52,.72); box-shadow: 0 12px 26px rgba(1,9,35,.25), inset 0 1px 0 rgba(255,255,255,.12); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+.hero-scene-chips span:nth-child(1) { top: 24%; left: 2%; }
+.hero-scene-chips span:nth-child(2) { top: 40%; right: 2%; }
+.hero-scene-chips span:nth-child(3) { bottom: 28%; left: 2%; }
+.hero-scene-chips .hero-temperature-chip { color: #7cf3ff; background: rgba(4,28,62,.88); }
+.hero-connectors { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hero-connectors path { fill: none; stroke: rgba(164,237,255,.48); stroke-width: 1.4; stroke-dasharray: 5 7; animation: hero-connector-flow 2.8s linear infinite; }
+@keyframes hero-connector-flow { to { stroke-dashoffset: -24; } }
+.hero-control-dock { position: absolute; z-index: 5; right: 50%; bottom: 14px; width: min(405px, calc(100% - 32px)); min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 13px; padding: 9px 14px; border: 1px solid rgba(255,255,255,.26); border-radius: 20px; color: #f4fbff; background: rgba(4,19,48,.8); box-shadow: 0 16px 36px rgba(0,10,35,.32), inset 0 1px 0 rgba(255,255,255,.15); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); transform: translateX(50%); }
+.hero-control-dock .hero-temperature-inputs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; margin: 0; }
+.hero-control-dock .hero-temperature-inputs button { width: 30px; height: 30px; border-color: rgba(255,255,255,.2); color: #eaffff; background: rgba(255,255,255,.1); touch-action: none; }
+.hero-control-dock .hero-temperature-inputs input { min-width: 30px; accent-color: #57e7ff; }
+.hero-control-dock .hero-temperature-inputs output { min-width: 40px; color: #7cf3ff; font-size: .8125rem; font-weight: 800; text-align: center; }
+.hero-dock-divider { width: 1px; height: 30px; flex: none; background: rgba(255,255,255,.2); }
+.hero-control-dock .turbo-toggle { position: static; min-height: 38px; flex: none; padding-inline: 12px; border-color: rgba(120,229,255,.34); border-radius: 14px; color: #effcff; background: rgba(48,134,209,.38); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hero-control-dock .turbo-toggle[aria-pressed="true"] { color: #07152d; background: #76efff; }
+.hero-control-dock .hero-temperature-hint { position: absolute; right: 0; bottom: calc(100% + 8px); left: 0; display: block; color: rgba(239,250,255,.88); font-size: .6875rem; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.65); opacity: 0; transition: opacity .25s ease; }
+.hero-control-dock .hero-temperature-hint[aria-hidden="false"] { opacity: 1; }
+.hero-temperature-live { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+.hero-set-indicator { position: absolute; z-index: 4; top: 38%; right: 18%; color: #a4f7ff; font-size: 13px; opacity: 0; transform: translateY(4px); transition: opacity .16s ease, transform .16s ease; }
+.hero-set-indicator.is-visible { opacity: 1; transform: translateY(0); }
+.hero-chill-label { top: 17%; right: 6%; z-index: 4; color: #eafaff; background: rgba(4,26,62,.82); }
+.hero-pause-toggle { z-index: 5; top: 15px; left: 15px; color: #f3fbff; border-color: rgba(255,255,255,.3); background: rgba(5,20,50,.65); }
+.hero-pause-toggle:focus-visible, .hero-control-dock button:focus-visible, .hero-control-dock input:focus-visible { outline-color: #7cf3ff; }
+.hero-turbo-toast { z-index: 6; top: 18%; color: #eafaff; background: rgba(4,25,60,.88); }
+.fallback-ac { background: linear-gradient(160deg,#fff,#edf7ff 66%,#c8dcee); box-shadow: 0 24px 48px rgba(4,14,46,.38), 0 0 38px rgba(151,235,255,.34), inset 0 4px 12px white; }
+.fallback-ac strong { position: absolute; top: 16px; right: 25px; min-width: 68px; padding: 8px 7px; border: 1px solid rgba(145,238,255,.6); border-radius: 7px; color: #7cf3ff; background: #071626; box-shadow: 0 0 18px rgba(36,223,255,.42); font: 800 18px/1 ui-monospace, monospace; text-align: center; }
+.fallback-airflow { border-right-color: rgba(75,230,255,.94); filter: drop-shadow(0 0 10px #38bdf8) drop-shadow(0 0 18px #38bdf8); }
+.debug-hud { z-index: 25; right: 12px; bottom: 12px; display: block; max-width: min(460px, calc(100vw - 24px)); padding: 0; border-color: rgba(255,255,255,.2); border-radius: 18px; background: rgba(6,17,43,.88); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.debug-hud > button { min-height: 34px; padding: 0 12px; border: 0; border-radius: inherit; color: #e6f8ff; background: transparent; font: inherit; cursor: pointer; }
+.debug-hud-details { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px 10px; padding: 0 12px 12px; }
+.debug-hud-details span { white-space: normal; }
+
+@media (min-width: 1024px) {
+  .hero-scene { height: min(600px, 46vw); }
+}
+@media (max-width: 1023px) {
+  .hero-scene { height: 430px; }
+}
+@media (max-width: 760px) {
+  .hero-scene { height: 380px; min-height: 380px; border-radius: 28px; }
+  .hero-control-dock { bottom: 12px; width: calc(100% - 22px); min-height: 58px; gap: 8px; padding: 7px 9px; border-radius: 17px; }
+  .hero-control-dock .hero-temperature-inputs { gap: 6px; }
+  .hero-control-dock .hero-temperature-inputs button { width: 28px; height: 28px; }
+  .hero-control-dock .turbo-toggle { min-height: 34px; gap: 6px; padding-inline: 9px; }
+  .hero-control-dock .turbo-toggle span { font-size: .6875rem; }
+  .hero-scene-chips span { min-height: 31px; padding-inline: 9px; font-size: .625rem; }
+  .hero-scene-chips span:nth-child(1) { top: 21%; left: 2%; }
+  .hero-scene-chips span:nth-child(2) { top: 39%; right: 2%; }
+  .hero-scene-chips span:nth-child(3) { display: none; }
+  .hero-pause-toggle { top: 10px; left: 10px; min-height: 33px; }
+  .hero-scene .hero-temperature-hint { bottom: calc(100% + 5px); font-size: .625rem; }
+  .hero-set-indicator { top: 40%; right: 15%; }
+  .hero-chill-label { top: 18%; right: 4%; }
+  .hero-connectors path:nth-child(3) { display: none; }
+  .trust-wrap { margin-top: 0; }
+  .debug-hud { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-connectors path { animation: none; }
+}
+.hero.hero-animation-paused .hero-connectors path { animation-play-state: paused; }

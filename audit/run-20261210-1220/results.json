@@ -1,0 +1,121 @@
+{
+  "devServer": "http://localhost:3001/",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "fullMotion": {
+    "lenis": true,
+    "lenisScroll": 0,
+    "scrollTriggers": 47,
+    "canvasCount": 1,
+    "motionTier": "full",
+    "motionReason": "query-override",
+    "heroFallback": false,
+    "acDisplay": 34,
+    "acTarget": 24,
+    "acCounting": true,
+    "airflowCoverage": 0,
+    "stageGradient": 0.42857142857142855,
+    "heroCanvas": true,
+    "heroTier": "high",
+    "heroTemp": 0.43,
+    "heroFlow": 1,
+    "heroFps": 0,
+    "heroPaused": false
+  },
+  "canvas": {
+    "width": 520,
+    "height": 598,
+    "alpha": true
+  },
+  "idleCoveragePixels": {
+    "width": 523,
+    "height": 600,
+    "airflowColoredPixels": 64683,
+    "sampledPixels": 156900,
+    "airflowCoverage": 41.2
+  },
+  "meanFrameDifference1s": 19.91222540896537,
+  "introDisplay": 24,
+  "stepUp": [
+    {
+      "value": 25,
+      "elapsedMs": 4611
+    },
+    {
+      "value": 26,
+      "elapsedMs": 3667
+    },
+    {
+      "value": 27,
+      "elapsedMs": 3635
+    }
+  ],
+  "dialText27": "27°C",
+  "chipText27": "27°C",
+  "coverageAt30Pixels": {
+    "width": 523,
+    "height": 600,
+    "airflowColoredPixels": 19145,
+    "sampledPixels": 156900,
+    "airflowCoverage": 12.2
+  },
+  "temp30": {
+    "lenis": true,
+    "lenisScroll": 0,
+    "scrollTriggers": 47,
+    "canvasCount": 1,
+    "motionTier": "full",
+    "motionReason": "query-override",
+    "heroFallback": false,
+    "acDisplay": 30,
+    "acTarget": 30,
+    "acCounting": false,
+    "airflowCoverage": 34.1,
+    "stageGradient": 0,
+    "heroCanvas": true,
+    "heroTier": "high",
+    "heroTemp": 0,
+    "heroFlow": 0.55,
+    "heroFps": 2,
+    "heroPaused": false,
+    "dial": "30°C",
+    "chip": "30°C"
+  },
+  "coverageAt16Pixels": {
+    "width": 523,
+    "height": 600,
+    "airflowColoredPixels": 69023,
+    "sampledPixels": 156900,
+    "airflowCoverage": 44
+  },
+  "temp16": {
+    "lenis": true,
+    "lenisScroll": 0,
+    "scrollTriggers": 47,
+    "canvasCount": 1,
+    "motionTier": "full",
+    "motionReason": "query-override",
+    "heroFallback": false,
+    "acDisplay": 16,
+    "acTarget": 16,
+    "acCounting": false,
+    "airflowCoverage": 47,
+    "stageGradient": 1,
+    "heroCanvas": true,
+    "heroTier": "high",
+    "heroTemp": 1,
+    "heroFlow": 1.8,
+    "heroFps": 1,
+    "heroPaused": false,
+    "dial": "16°C",
+    "chip": "16°C",
+    "chill": true
+  },
+  "turboCoverage": 47,
+  "mobile": {
+    "width": 360,
+    "scrollWidth": 345,
+    "chips": 2
+  },
+  "failure": "locator.waitFor: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - waiting for locator('.hero-scene canvas') to be visible\u001b[22m\n\n    at C:\\Users\\DELL\\.agents\\skills\\playwright\\.temp-execution-1796887177036.js:139:53"
+}

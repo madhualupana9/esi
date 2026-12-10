@@ -1,0 +1,144 @@
+{
+  "devServer": "http://localhost:3001/",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "fullMotion": {
+    "lenis": true,
+    "lenisScroll": 332,
+    "scrollTriggers": 41,
+    "canvasCount": 1,
+    "motionTier": "full",
+    "motionReason": "query-override",
+    "heroFallback": false,
+    "acDisplay": 24,
+    "acTarget": 24,
+    "acCounting": false,
+    "airflowCoverage": 48,
+    "stageGradient": 0.42857142857142855,
+    "heroCanvas": true,
+    "heroTier": "high",
+    "heroTemp": 0.43,
+    "heroFlow": 1,
+    "heroFps": 2,
+    "heroPaused": false
+  },
+  "canvas": {
+    "width": 520,
+    "height": 598,
+    "alpha": true
+  },
+  "idleCoveragePixels": {
+    "width": 523,
+    "height": 600,
+    "airflowColoredPixels": 66972,
+    "sampledPixels": 156900,
+    "airflowCoverage": 42.7
+  },
+  "meanFrameDifference1s": 17.02550456766518,
+  "introDisplay": 24,
+  "stepUp": [
+    {
+      "value": 25,
+      "elapsedMs": 3288
+    },
+    {
+      "value": 26,
+      "elapsedMs": 3839
+    },
+    {
+      "value": 27,
+      "elapsedMs": 5262
+    }
+  ],
+  "dialText27": "27°C",
+  "chipText27": "27°C",
+  "coverageAt30Pixels": {
+    "width": 523,
+    "height": 600,
+    "airflowColoredPixels": 18323,
+    "sampledPixels": 156900,
+    "airflowCoverage": 11.7
+  },
+  "temp30": {
+    "lenis": true,
+    "lenisScroll": 0,
+    "scrollTriggers": 41,
+    "canvasCount": 1,
+    "motionTier": "full",
+    "motionReason": "query-override",
+    "heroFallback": false,
+    "acDisplay": 30,
+    "acTarget": 30,
+    "acCounting": false,
+    "airflowCoverage": 33.9,
+    "stageGradient": 0,
+    "heroCanvas": true,
+    "heroTier": "high",
+    "heroTemp": 0,
+    "heroFlow": 0.55,
+    "heroFps": 1,
+    "heroPaused": false,
+    "dial": "30°C",
+    "chip": "30°C"
+  },
+  "coverageAt16Pixels": {
+    "width": 523,
+    "height": 600,
+    "airflowColoredPixels": 68748,
+    "sampledPixels": 156900,
+    "airflowCoverage": 43.8
+  },
+  "temp16": {
+    "lenis": true,
+    "lenisScroll": 0,
+    "scrollTriggers": 41,
+    "canvasCount": 1,
+    "motionTier": "full",
+    "motionReason": "query-override",
+    "heroFallback": false,
+    "acDisplay": 16,
+    "acTarget": 16,
+    "acCounting": false,
+    "airflowCoverage": 48.7,
+    "stageGradient": 1,
+    "heroCanvas": true,
+    "heroTier": "high",
+    "heroTemp": 1,
+    "heroFlow": 1.8,
+    "heroFps": 1,
+    "heroPaused": false,
+    "dial": "16°C",
+    "chip": "16°C",
+    "chill": true
+  },
+  "turboCoverage": 48.7,
+  "mobile": {
+    "width": 360,
+    "scrollWidth": 345,
+    "chips": 2
+  },
+  "reducedMotion": {
+    "lenis": true,
+    "lenisScroll": 0,
+    "scrollTriggers": 37,
+    "canvasCount": 1,
+    "motionTier": "lite",
+    "motionReason": "os-reduce",
+    "heroFallback": false,
+    "acDisplay": 24,
+    "acTarget": 24,
+    "acCounting": false,
+    "airflowCoverage": 0,
+    "stageGradient": 0.42857142857142855,
+    "heroCanvas": true,
+    "heroTier": "low",
+    "heroTemp": 0.43,
+    "heroFlow": 1,
+    "heroFps": 0,
+    "heroPaused": false
+  },
+  "reducedCanvas": {
+    "alpha": true
+  },
+  "failure": "page.waitForSelector: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.scene-fallback') to be visible\u001b[22m\n\n    at C:\\Users\\DELL\\.agents\\skills\\playwright\\.temp-execution-1796886883127.js:153:24"
+}
