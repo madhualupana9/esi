@@ -17,6 +17,7 @@ export const site = {
   hero: {
     badge: "Hyderabad’s Trusted Home Appliance Service",
     headline: "Expert Service for AC & Home Appliances at",
+    headlineLines: ["Expert Service for AC", "& Home Appliances at"],
     highlight: "Your Doorstep",
     description: "Installation, repair, servicing and maintenance for ACs, refrigerators, washing machines and geysers in Hyderabad.",
     primaryAction: "Book a Service",

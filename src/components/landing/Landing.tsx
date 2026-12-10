@@ -166,7 +166,7 @@ function Hero({ onBook, heroRef }: { onBook: () => void; heroRef: RefObject<HTML
       <div className="hero-content wrap">
         <div className="hero-copy">
           <div className="hero-badge"><Snowflake size={17} />{site.hero.badge}</div>
-          <h1>{site.hero.headline} <em>{site.hero.highlight}</em></h1>
+          <h1>{site.hero.headlineLines.map((line) => <span className="hero-title-line" key={line}>{line}</span>)} <em>{site.hero.highlight}</em></h1>
           <p className="hero-description">{site.hero.description}</p>
           <div className="hero-actions">
             <PrimaryButton onClick={onBook}>{site.hero.primaryAction}<ArrowRight size={19} /></PrimaryButton>

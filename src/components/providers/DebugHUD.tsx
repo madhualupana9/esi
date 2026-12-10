@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useLenis } from "./SmoothScrollProvider";
 import type { MotionTier } from "@/lib/motion";
+import { heroDebug, heroState } from "@/lib/hero-state";
 
 type DebugSnapshot = {
   lenis: boolean;
@@ -12,6 +13,12 @@ type DebugSnapshot = {
   canvasCount: number;
   motionTier: MotionTier;
   heroFallback: boolean;
+  heroCanvas: boolean;
+  heroTier: "high" | "medium" | "low" | "fallback";
+  heroTemp: number;
+  heroFlow: number;
+  heroFps: number;
+  heroPaused: boolean;
 };
 
 declare global {
@@ -37,6 +44,12 @@ export function DebugHUD() {
         canvasCount: document.querySelectorAll("canvas").length,
         motionTier,
         heroFallback: Boolean(document.querySelector(".hero-scene .scene-fallback")),
+        heroCanvas: heroDebug.canvas,
+        heroTier: heroDebug.tier,
+        heroTemp: Math.round(heroState.temp * 100) / 100,
+        heroFlow: Math.round(heroState.flow * 100) / 100,
+        heroFps: heroDebug.fps,
+        heroPaused: heroDebug.paused,
       };
       window.__debug = next;
       if (process.env.NODE_ENV === "development") setMetrics(next);
@@ -60,6 +73,11 @@ export function DebugHUD() {
       <span>Triggers: {metrics.scrollTriggers}</span>
       <span>Canvas: {metrics.canvasCount}</span>
       <span>Motion: {metrics.motionTier}</span>
+      <span>Hero: {metrics.heroTier}</span>
+      <span>Temp: {metrics.heroTemp}</span>
+      <span>Flow: {metrics.heroFlow}</span>
+      <span>FPS: {metrics.heroFps}</span>
+      <span>Paused: {metrics.heroPaused ? "yes" : "no"}</span>
     </aside>
   );
 }
