@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { site } from "@/data/site";
 import { phoneNumber, serviceArea, siteUrl, whatsappHref } from "@/lib/constants";
+import { DebugHUD } from "@/components/providers/DebugHUD";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-display", display: "swap" });
@@ -73,11 +75,14 @@ const structuredData = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${jakarta.variable} ${inter.variable}`}>
+    <html lang="en-IN" className={`${jakarta.variable} ${inter.variable}`} suppressHydrationWarning>
       <body>
         <a className="skip-link" href="#main-content">{site.accessibility.skip}</a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
-        {children}
+        <SmoothScrollProvider>
+          {children}
+          <DebugHUD />
+        </SmoothScrollProvider>
       </body>
     </html>
   );

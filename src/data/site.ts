@@ -28,6 +28,8 @@ export const site = {
     experience: "10+",
     experienceCaption: "Years of Experience",
     imageAlt: "A modern split air conditioner cooling an airy living room with vivid blue airflow",
+    turboButton: "Toggle turbo cooling",
+    turboLabel: "Turbo cooling ON",
   },
   trust: [
     { icon: "zap", title: "Same Day", caption: "Service" },
@@ -102,6 +104,8 @@ export const site = {
     eyebrow: "Frequently Asked Questions",
     title: "Helpful answers, before you book.",
     description: "A few details about our service, pricing and coverage.",
+    helpTitle: "Still have questions?",
+    helpDescription: "Speak with our local service team.",
   },
   faqs: [
     { question: "Are service charges shared before work begins?", answer: "Yes. Our technician inspects the appliance, explains the recommended work and confirms any applicable charges before proceeding." },
