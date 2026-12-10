@@ -31,6 +31,22 @@ Set `NEXT_PUBLIC_SITE_URL` to the production origin before deployment. It is use
 
 Edit copy, pricing, FAQs, reviews, service labels, contact details and booking options in `src/data/site.ts`. Layout and colors live in `src/app/globals.css`. The hero artwork is a local generated raster image at `public/images/hero-ac-room.png`; replace that asset while preserving its path, or update the image source in the Hero section.
 
+### Service coverage details
+
+Edit the `OFFICE`, `coverageAreas` and `site.coverage` values in `src/data/site.ts`. `OFFICE` is the single source for the office locality, phone, WhatsApp number, address, hours, email, response time and map query. `coverageAreas` supplies both the displayed area chips and LocalBusiness `areaServed` data. The map and contact URLs are built in `src/lib/maps.ts`.
+
+The following values are placeholders and must be **confirmed before launch**:
+
+- Exact street address and postal code (currently unset and omitted from the page/schema).
+- Business hours (currently unset and omitted).
+- Service areas: Himayatnagar, Narayanguda, Basheerbagh, Abids, Kachiguda, Barkatpura, Chikkadpally, Khairatabad, Ameerpet and Banjara Hills.
+- Business email (currently unset and omitted).
+- Expected response time (currently unset and omitted).
+- `OFFICE.mapQuery` (`Himayatnagar, Hyderabad, Telangana`) should be replaced with the exact verified address or Google Place name.
+- `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY` is optional; confirm whether a key is required for the production map embed.
+
+To use the Maps Embed API, set `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY` in the deployment environment. Without it, the map uses Google's keyless query embed. If the deployment defines a Content Security Policy, allow `https://www.google.com` in `frame-src` for the map iframe.
+
 The current hero uses the generated image with CSS airflow and a static appliance illustration rather than mounting a WebGL scene. The R3F and Three.js dependencies are included, but the landing page does not currently load a GLB model. To add one, create a client-only scene component under `src/components/three`, load the model with Drei's `useGLTF`, dynamically import that scene with server rendering disabled, and keep the current local image as its poster/fallback for reduced-motion, unsupported-WebGL and low-power devices. Keep the equivalent service description and actions in regular page markup.
 
 ## Booking endpoint

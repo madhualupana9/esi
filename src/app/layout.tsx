@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { site } from "@/data/site";
+import { coverageAreas, OFFICE, site } from "@/data/site";
 import { phoneNumber, serviceArea, siteUrl, whatsappHref } from "@/lib/constants";
+import { getMapsOpenUrl } from "@/lib/maps";
 import { DebugHUD } from "@/components/providers/DebugHUD";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import "./globals.css";
@@ -44,8 +45,17 @@ const structuredData = {
       name: site.brand,
       description: site.tagline,
       telephone: phoneNumber,
-      areaServed: { "@type": "City", name: "Hyderabad" },
-      address: { "@type": "PostalAddress", addressLocality: "Himayatnagar", addressRegion: "Telangana", addressCountry: "IN" },
+      areaServed: coverageAreas.map((name) => ({ "@type": "Place", name })),
+      address: {
+        "@type": "PostalAddress",
+        ...(OFFICE.streetAddress ? { streetAddress: OFFICE.streetAddress } : {}),
+        addressLocality: OFFICE.locality,
+        addressRegion: OFFICE.region,
+        addressCountry: OFFICE.country,
+        ...(OFFICE.postalCode ? { postalCode: OFFICE.postalCode } : {}),
+      },
+      hasMap: getMapsOpenUrl(),
+      ...(OFFICE.lat !== undefined && OFFICE.lng !== undefined ? { geo: { "@type": "GeoCoordinates", latitude: OFFICE.lat, longitude: OFFICE.lng } } : {}),
       contactPoint: [{ "@type": "ContactPoint", telephone: phoneNumber, contactType: "customer service", areaServed: "IN", availableLanguage: ["English", "Telugu", "Hindi"] }],
       sameAs: [whatsappHref],
       url: siteUrl,

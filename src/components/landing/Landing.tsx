@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { GlassCard } from "@/components/ui/GlassCard";
+import { ServiceCoverage } from "@/components/sections/ServiceCoverage/ServiceCoverage";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -442,7 +443,7 @@ function Footer() {
         <div className="footer-brand"><BrandMark footer /><p>{site.footer.description}</p><span className="footer-area"><MapPin size={15} />{site.area}</span></div>
         <div className="footer-column"><h3>{site.footer.quickLinks}</h3>{site.navigation.filter((item) => !("children" in item)).slice(0, 5).map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}</div>
         <div className="footer-column"><h3>{site.footer.servicesTitle}</h3>{site.services.map((service) => <a href="#services" key={service.title}>{service.title}</a>)}</div>
-        <div className="footer-column footer-contact"><h3>{site.footer.contactTitle}</h3><a href={phoneHref} onClick={trackCall}><Phone size={16} />{site.phone}</a><a href={whatsappHref} target="_blank" rel="noreferrer" onClick={trackWhatsApp}><span className="footer-chat" aria-hidden="true">◉</span>WhatsApp</a><span><MapPin size={16} />{site.area}</span></div>
+        <div className="footer-column footer-contact"><h3><a href="#coverage">{site.footer.contactTitle}</a></h3><a href={phoneHref} onClick={trackCall}><Phone size={16} />{site.phone}</a><a href={whatsappHref} target="_blank" rel="noreferrer" onClick={trackWhatsApp}><span className="footer-chat" aria-hidden="true">◉</span>WhatsApp</a><span><MapPin size={16} />{site.area}</span></div>
       </div>
       <div className="wrap footer-bottom"><span>© {new Date().getFullYear()} {site.footer.copyright}</span><span>{site.footer.serviceAreaLabel}: {site.area}</span></div>
     </footer>
@@ -607,6 +608,7 @@ export default function Landing() {
         <Process />
         <Reviews />
         <FAQ />
+        <ServiceCoverage />
         <FinalCTA onBook={openBooking} />
       </main>
       <Footer />

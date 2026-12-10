@@ -102,6 +102,61 @@ export function LandingEffects({ scope }: { scope: RefObject<HTMLElement | null>
             sceneObserver.observe(root, { childList: true, subtree: true });
           }
 
+          const coverage = root.querySelector<HTMLElement>(".service-coverage");
+          const coverageTitle = coverage?.querySelector<HTMLElement>(".coverage-heading-title");
+          const coverageIntro = coverage?.querySelector<HTMLElement>(".coverage-intro");
+          const coverageCards = gsap.utils.toArray<HTMLElement>(".coverage-item", root);
+          const coverageWhatsApp = coverage?.querySelector<HTMLElement>(".coverage-whatsapp-card");
+          const coverageMap = coverage?.querySelector<HTMLElement>(".coverage-map-card");
+          const coverageBlobs = coverage?.querySelectorAll<HTMLElement>(".coverage-aurora");
+          [coverageTitle, coverageIntro, ...coverageCards, coverageWhatsApp, coverageMap]
+            .filter((element): element is HTMLElement => Boolean(element))
+            .forEach((element) => element.setAttribute("data-reveal", ""));
+
+          if (coverage && coverageTitle && coverageIntro) {
+            gsap.fromTo(coverageTitle, { autoAlpha: 0, y: 18 }, {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.65,
+              ease: "power3.out",
+              scrollTrigger: { trigger: coverage, start: "top 82%", once: true },
+            });
+            gsap.fromTo(coverageIntro, { autoAlpha: 0, y: 16 }, {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.55,
+              delay: 0.15,
+              ease: "power3.out",
+              scrollTrigger: { trigger: coverage, start: "top 82%", once: true },
+            });
+            coverageCards.forEach((card, index) => gsap.fromTo(card, { autoAlpha: 0, y: 28 }, {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.62,
+              delay: index * 0.08,
+              ease: "power3.out",
+              scrollTrigger: { trigger: card, start: "top 91%", once: true },
+            }));
+            if (coverageWhatsApp) gsap.fromTo(coverageWhatsApp, { autoAlpha: 0, y: 24 }, {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.62,
+              ease: "power3.out",
+              scrollTrigger: { trigger: coverageWhatsApp, start: "top 91%", once: true },
+            });
+            if (coverageMap) gsap.fromTo(coverageMap, { autoAlpha: 0, scale: 0.97, clipPath: "inset(8% 8% 8% 8% round 28px)" }, {
+              autoAlpha: 1,
+              scale: 1,
+              clipPath: "inset(0% 0% 0% 0% round 28px)",
+              duration: 0.9,
+              ease: "power3.out",
+              scrollTrigger: { trigger: coverageMap, start: "top 88%", once: true },
+            });
+            if (coverageBlobs?.length) matchMedia.add("(min-width: 1024px)", () => {
+              gsap.to(coverageBlobs, { yPercent: -10, ease: "none", stagger: 0.08, scrollTrigger: { trigger: coverage, start: "top bottom", end: "bottom top", scrub: 1 } });
+            });
+          }
+
           counters.forEach((counter) => {
             const value = Number(counter.dataset.count);
             const decimals = Number(counter.dataset.decimals ?? 0);

@@ -1,9 +1,41 @@
-export const site = {
-  brand: "Expert Air Systems",
+export const OFFICE = {
+  name: "Expert Air Systems",
+  locality: "Himayatnagar",
+  city: "Hyderabad",
+  region: "Telangana",
+  country: "IN",
+  streetAddress: undefined as string | undefined,
+  postalCode: undefined as string | undefined,
+  mapQuery: "Himayatnagar, Hyderabad, Telangana",
+  lat: undefined as number | undefined,
+  lng: undefined as number | undefined,
+  hours: undefined as string | undefined,
+  email: undefined as string | undefined,
+  responseTime: undefined as string | undefined,
   phone: "+91 9515014673",
   phoneHref: "tel:+919515014673",
-  whatsappHref: "https://wa.me/919515014673?text=Hi%20Expert%20Air%20Systems%2C%20I%27d%20like%20to%20book%20a%20service",
-  area: "Himayatnagar, Hyderabad",
+  whatsappNumber: "919515014673",
+};
+
+export const coverageAreas = [
+  "Himayatnagar",
+  "Narayanguda",
+  "Basheerbagh",
+  "Abids",
+  "Kachiguda",
+  "Barkatpura",
+  "Chikkadpally",
+  "Khairatabad",
+  "Ameerpet",
+  "Banjara Hills",
+] as const;
+
+export const site = {
+  brand: OFFICE.name,
+  phone: OFFICE.phone,
+  phoneHref: OFFICE.phoneHref,
+  whatsappHref: `https://wa.me/${OFFICE.whatsappNumber}?text=Hi%20Expert%20Air%20Systems%2C%20I%27d%20like%20to%20book%20a%20service`,
+  area: `${OFFICE.locality}, ${OFFICE.city}`,
   tagline: "Reliable comfort, right at your doorstep.",
   navigation: [
     { label: "Home", href: "#home" },
@@ -12,7 +44,7 @@ export const site = {
     { label: "Why Us", href: "#why-us" },
     { label: "Reviews", href: "#reviews" },
     { label: "FAQs", href: "#faqs" },
-    { label: "Contact", href: "#contact" },
+    { label: "Contact", href: "#coverage" },
   ],
   hero: {
     badge: "Hyderabad’s Trusted Home Appliance Service",
@@ -116,6 +148,31 @@ export const site = {
     { question: "Which appliance brands do you repair?", answer: "Our technicians work with major appliance brands. Tell us the brand and model while booking so we can prepare for your service." },
     { question: "What payment methods can I use?", answer: "Payment options are confirmed by the service team when your appointment is arranged. You’ll receive a clear charge summary before repairs begin." },
   ],
+  coverage: {
+    eyebrow: "Service Coverage",
+    title: "AC Repair & Service Near You in Hyderabad",
+    intro: "Our team is based in Himayatnagar. Share your location and we'll confirm the visit for your area.",
+    defaultOpenId: null as string | null,
+    items: [
+      { id: "office", icon: "building", title: "Our office" },
+      { id: "areas", icon: "map-pin", title: "Where we service" },
+      { id: "customers", icon: "users", title: "Who we work with" },
+      { id: "contact", icon: "phone", title: "Contact details" },
+    ],
+    areas: coverageAreas,
+    whatsapp: {
+      title: "Send your location on WhatsApp",
+      body: "Open the chat, tap the attach icon, choose Location and send your current or pinned spot.",
+      button: "Share location on WhatsApp",
+      message: "Hi Expert Air Systems, I'd like to book a service. Here is my location:",
+      locationButton: "Use my current location",
+      privacyNote: "Your location is used only to prefill your message. We don't store it.",
+      locationError: "We couldn't get your location. Tap 'Share location on WhatsApp' and attach it manually.",
+    },
+    notListed: "Not listed? Message us and we'll check.",
+    visitsNote: "Visits are confirmed after you share your location.",
+    brandsNote: "All major AC and appliance brands.",
+  },
   cta: {
     title: "Need AC or Appliance Service in Hyderabad?",
     description: "Get fast, reliable and affordable service at your doorstep.",
