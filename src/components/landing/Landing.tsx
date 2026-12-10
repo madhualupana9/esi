@@ -328,8 +328,13 @@ function Process() {
 function Reviews() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const reviews = Array.from({ length: 3 }, (_, index) => site.reviews[(active + index) % site.reviews.length]);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   useEffect(() => {
     if (paused || prefersReducedMotion) return;
@@ -354,7 +359,7 @@ function Reviews() {
         </div>
         <div className="review-carousel" aria-label={site.accessibility.carousel} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={active} className="review-grid" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: prefersReducedMotion ? 0 : 0.22 }} drag={prefersReducedMotion ? false : "x"} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.22} onDragEnd={(_, info) => { if (info.offset.x < -60) move(1); else if (info.offset.x > 60) move(-1); }}>
+            <motion.div key={active} className="review-grid" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: prefersReducedMotion ? 0 : 0.22 }} drag={isHydrated && !prefersReducedMotion ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.22} onDragEnd={(_, info) => { if (info.offset.x < -60) move(1); else if (info.offset.x > 60) move(-1); }}>
               {reviews.map((review) => <article className="glass review-card" key={review.name}>
                 <div className="review-head"><span className={`review-avatar review-avatar--${review.tone}`}>{review.initials}</span><div><strong>{review.name}</strong><small className="review-stars" aria-label={site.reviewsRatingLabel}>{Array.from({ length: 5 }, (_, star) => <motion.span key={star} aria-hidden="true" initial={{ color: "#bdc8db" }} animate={{ color: "#f5af14" }} transition={{ delay: star * 0.07, duration: 0.18 }}>★</motion.span>)}</small></div><span className="review-check"><CircleCheck size={17} /></span></div>
                 <p>“{review.quote}”</p>
