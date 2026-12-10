@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "AC Service & Repair in Hyderabad | Expert Air Systems",
   description: "Trusted AC and home appliance repair, installation and maintenance in Himayatnagar, Hyderabad. Book reliable doorstep service with Expert Air Systems.",
   applicationName: site.brand,
+  icons: { icon: "/favicon.svg" },
   keywords: ["AC service Hyderabad", "AC repair Himayatnagar", "home appliance service Hyderabad", "AC installation Hyderabad"],
   openGraph: {
     title: "AC Service & Repair in Hyderabad | Expert Air Systems",

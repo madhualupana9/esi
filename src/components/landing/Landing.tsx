@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
@@ -78,7 +78,7 @@ function SectionLabel({ children, light = false }: { children: string; light?: b
 function PrimaryButton({ children, onClick, className = "", type = "button" }: { children: ReactNode; onClick: () => void; className?: string; type?: "button" | "submit" }) {
   const x = useSpring(useMotionValue(0), { stiffness: 280, damping: 22 });
   const y = useSpring(useMotionValue(0), { stiffness: 280, damping: 22 });
-  const prefersReducedMotion = useReducedMotion();
+  const { motionTier } = useLenis();
 
   return <motion.button
     className={`button button-primary ${className}`}
@@ -88,7 +88,7 @@ function PrimaryButton({ children, onClick, className = "", type = "button" }: {
     style={{ x, y }}
     whileTap={{ scale: 0.97 }}
     onPointerMove={(event) => {
-      if (prefersReducedMotion || !window.matchMedia("(pointer: fine)").matches) return;
+      if (motionTier !== "full" || !window.matchMedia("(pointer: fine)").matches) return;
       const bounds = event.currentTarget.getBoundingClientRect();
       x.set((event.clientX - bounds.left - bounds.width / 2) * 0.12);
       y.set((event.clientY - bounds.top - bounds.height / 2) * 0.12);
@@ -205,7 +205,7 @@ function ServiceMarquee() {
 
   return <section className="service-marquee" aria-label="AC service, appliance repair, same-day service, and warranty">
     <div className="marquee-viewport"><div className="marquee-track">
-      {[0, 1].map((copy) => <div className="marquee-set" key={copy} aria-hidden="true">{services.map((service) => <span key={service}>{service}<i>•</i></span>)}</div>)}
+      {[0, 1].map((copy) => <div className="marquee-set" key={copy} aria-hidden="true">{services.map((service) => <span key={service}>{service}<i aria-hidden="true">✻</i></span>)}</div>)}
     </div></div>
   </section>;
 }
@@ -328,13 +328,9 @@ function Process() {
 function Reviews() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [isHydrated, setIsHydrated] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
+  const { motionTier } = useLenis();
+  const prefersReducedMotion = motionTier !== "full";
   const reviews = Array.from({ length: 3 }, (_, index) => site.reviews[(active + index) % site.reviews.length]);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   useEffect(() => {
     if (paused || prefersReducedMotion) return;
@@ -351,6 +347,10 @@ function Reviews() {
           <div className="section-intro reviews-intro">
             <SectionLabel>{site.reviewsIntro.eyebrow}</SectionLabel>
             <h2>{site.reviewsIntro.title}</h2>
+            <div className="review-score glass">
+              <strong>{site.hero.rating}</strong>
+              <span><span className="review-stars" aria-label={site.reviewsRatingLabel}>★★★★★</span><small>{site.hero.customers} {site.hero.customersCaption.toLowerCase()}</small></span>
+            </div>
           </div>
           <div className="review-controls">
             <button className="round-arrow" type="button" onClick={() => move(-1)} aria-label={site.reviewsIntro.previous}><ArrowLeft size={19} /></button>
@@ -359,7 +359,7 @@ function Reviews() {
         </div>
         <div className="review-carousel" aria-label={site.accessibility.carousel} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={active} className="review-grid" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: prefersReducedMotion ? 0 : 0.22 }} drag={isHydrated && !prefersReducedMotion ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.22} onDragEnd={(_, info) => { if (info.offset.x < -60) move(1); else if (info.offset.x > 60) move(-1); }}>
+            <motion.div key={active} className="review-grid" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: prefersReducedMotion ? 0 : 0.22 }} drag={motionTier === "full" ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.22} onDragEnd={(_, info) => { if (info.offset.x < -60) move(1); else if (info.offset.x > 60) move(-1); }}>
               {reviews.map((review) => <article className="glass review-card" key={review.name}>
                 <div className="review-head"><span className={`review-avatar review-avatar--${review.tone}`}>{review.initials}</span><div><strong>{review.name}</strong><small className="review-stars" aria-label={site.reviewsRatingLabel}>{Array.from({ length: 5 }, (_, star) => <motion.span key={star} aria-hidden="true" initial={{ color: "#bdc8db" }} animate={{ color: "#f5af14" }} transition={{ delay: star * 0.07, duration: 0.18 }}>★</motion.span>)}</small></div><span className="review-check"><CircleCheck size={17} /></span></div>
                 <p>“{review.quote}”</p>
@@ -450,7 +450,8 @@ function Footer() {
 }
 
 function BookingDialog({ onClose }: { onClose: () => void }) {
-  const prefersReducedMotion = useReducedMotion();
+  const { motionTier } = useLenis();
+  const prefersReducedMotion = motionTier !== "full";
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState("");

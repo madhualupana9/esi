@@ -3,23 +3,29 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { resolveMotionTier, type MotionReason, type MotionTier } from "@/lib/motion";
 
 type ScrollSnapshot = { scroll: number; velocity: number };
 type SmoothScrollController = {
   isReady: boolean;
   reducedMotion: boolean;
   forcedMotion: boolean;
+  motionTier: MotionTier;
+  motionReason: MotionReason;
+  setAnimationFailed: () => void;
   snapshot: () => ScrollSnapshot;
   scrollTo: (target: string | number | HTMLElement) => void;
 };
+type MotionPreference = { ready: boolean; reduced: boolean; forced: boolean; reason: MotionReason };
 
-type MotionPreference = { ready: boolean; reduced: boolean; forced: boolean };
-
-const initialPreference: MotionPreference = { ready: false, reduced: false, forced: false };
+const initialPreference: MotionPreference = { ready: false, reduced: false, forced: false, reason: "default" };
 const SmoothScrollContext = createContext<SmoothScrollController>({
   isReady: false,
   reducedMotion: false,
   forcedMotion: false,
+  motionTier: "full",
+  motionReason: "default",
+  setAnimationFailed: () => undefined,
   snapshot: () => ({ scroll: 0, velocity: 0 }),
   scrollTo: () => undefined,
 });
@@ -28,38 +34,59 @@ export function useLenis() {
   return useContext(SmoothScrollContext);
 }
 
+export function useMotionTier() {
+  const { motionTier, motionReason } = useLenis();
+  return { tier: motionTier, reason: motionReason };
+}
+
 export function SmoothScrollProvider({ children }: Readonly<{ children: ReactNode }>) {
   const lenisRef = useRef<Lenis | null>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const snapshotRef = useRef<ScrollSnapshot>({ scroll: 0, velocity: 0 });
   const [preference, setPreference] = useState(initialPreference);
-  const isReady = preference.ready;
-  const reducedMotion = preference.reduced && !preference.forced;
+  const [animationFailed, setAnimationFailed] = useState(false);
+  const motionTier = resolveMotionTier(preference.reduced, preference.forced, animationFailed);
+  const reducedMotion = motionTier !== "full";
+  const setAnimationFailedOnce = useCallback(() => setAnimationFailed(true), []);
 
   const scrollTo = useCallback((target: string | number | HTMLElement) => {
-    lenisRef.current?.scrollTo(target, {
-      offset: -88,
-      duration: reducedMotion ? 0.25 : 1.3,
-      easing: (progress) => 1 - Math.pow(1 - progress, 4),
-    });
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, {
+        offset: -88,
+        duration: reducedMotion ? 0 : 1.3,
+        easing: (progress) => 1 - Math.pow(1 - progress, 4),
+      });
+      return;
+    }
+    const element = typeof target === "string" ? document.querySelector(target) : typeof target === "number" ? null : target;
+    if (typeof target === "number") window.scrollTo({ top: target, behavior: "auto" });
+    else element?.scrollIntoView({ behavior: "auto", block: "start" });
   }, [reducedMotion]);
 
   const snapshot = useCallback(() => snapshotRef.current, []);
   const controller = useMemo<SmoothScrollController>(() => ({
-    isReady,
+    isReady: preference.ready,
     reducedMotion,
     forcedMotion: preference.forced,
+    motionTier,
+    motionReason: animationFailed ? "animation-error" : preference.reason,
+    setAnimationFailed: setAnimationFailedOnce,
     snapshot,
     scrollTo,
-  }), [isReady, preference.forced, reducedMotion, snapshot, scrollTo]);
+  }), [animationFailed, motionTier, preference.forced, preference.ready, preference.reason, reducedMotion, setAnimationFailedOnce, snapshot, scrollTo]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const readPreference = () => {
+      let storedOverride = false;
+      try {
+        storedOverride = window.localStorage.getItem("forceMotion") === "1";
+      } catch {}
       const queryOverride = new URLSearchParams(window.location.search).get("motion") === "on";
-      const storageOverride = window.localStorage.getItem("forceMotion") === "1";
-      const forced = process.env.NODE_ENV === "development" && (queryOverride || storageOverride);
-      setPreference({ ready: true, reduced: media.matches, forced });
+      const forced = queryOverride || storedOverride;
+      const reason: MotionReason = queryOverride ? "query-override" : storedOverride ? "storage-override" : media.matches ? "os-reduce" : "default";
+      setPreference({ ready: true, reduced: media.matches, forced, reason });
+      if (process.env.NODE_ENV === "development" && media.matches && !forced) console.info("Motion tier: lite (os-reduce)");
     };
     readPreference();
     media.addEventListener("change", readPreference);
@@ -71,12 +98,12 @@ export function SmoothScrollProvider({ children }: Readonly<{ children: ReactNod
   }, []);
 
   useEffect(() => {
-    if (!preference.ready) return;
+    if (!preference.ready || motionTier === "none") return;
 
     const instance = new Lenis({
-      lerp: reducedMotion ? 1 : 0.085,
+      lerp: motionTier === "lite" ? 1 : 0.085,
       wheelMultiplier: 1,
-      smoothWheel: !reducedMotion,
+      smoothWheel: motionTier === "full",
       syncTouch: false,
       anchors: false,
     });
@@ -86,7 +113,7 @@ export function SmoothScrollProvider({ children }: Readonly<{ children: ReactNod
     };
     const onFrame = (time: number) => instance.raf(time * 1000);
     const refresh = () => ScrollTrigger.refresh();
-    const progressTween = progressRef.current
+    const progressTween = progressRef.current && motionTier === "full"
       ? gsap.to(progressRef.current, {
           scaleX: 1,
           ease: "none",
@@ -99,7 +126,7 @@ export function SmoothScrollProvider({ children }: Readonly<{ children: ReactNod
     gsap.ticker.lagSmoothing(0);
     window.addEventListener("load", refresh);
     window.addEventListener("resize", refresh, { passive: true });
-    document.fonts.ready.then(refresh);
+    void document.fonts.ready.then(refresh);
     lenisRef.current = instance;
 
     return () => {
@@ -112,11 +139,12 @@ export function SmoothScrollProvider({ children }: Readonly<{ children: ReactNod
       instance.destroy();
       lenisRef.current = null;
     };
-  }, [preference.ready, reducedMotion]);
+  }, [motionTier, preference.ready]);
 
   useEffect(() => {
-    document.documentElement.dataset.motionMode = reducedMotion ? "reduced" : "full";
-  }, [reducedMotion]);
+    document.documentElement.dataset.motionMode = motionTier;
+    document.documentElement.dataset.motionReason = animationFailed ? "animation-error" : preference.reason;
+  }, [animationFailed, motionTier, preference.reason]);
 
   return (
     <SmoothScrollContext.Provider value={controller}>

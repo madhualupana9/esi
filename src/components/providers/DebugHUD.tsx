@@ -1,70 +1,65 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useLenis } from "./SmoothScrollProvider";
+import type { MotionTier } from "@/lib/motion";
 
 type DebugSnapshot = {
   lenis: boolean;
-  scrollY: number;
+  lenisScroll: number;
   scrollTriggers: number;
   canvasCount: number;
-  motion: "full" | "reduced";
+  motionTier: MotionTier;
   heroFallback: boolean;
 };
 
 declare global {
   interface Window {
-    __debug?: () => DebugSnapshot;
+    __debug?: DebugSnapshot;
   }
 }
 
 export function DebugHUD() {
-  const { isReady, reducedMotion, forcedMotion, snapshot } = useLenis();
+  const { isReady, motionTier, snapshot } = useLenis();
   const [metrics, setMetrics] = useState<DebugSnapshot | null>(null);
-  const metricsRef = useRef<DebugSnapshot | null>(null);
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "development") return;
+    const params = new URLSearchParams(window.location.search);
+    const debugEnabled = process.env.NODE_ENV === "development" || params.get("motion") === "on" || params.get("debug") === "1";
+    if (!debugEnabled) return;
+
     const update = () => {
       const next: DebugSnapshot = {
         lenis: isReady && document.documentElement.classList.contains("lenis"),
-        scrollY: Math.round(snapshot().scroll),
+        lenisScroll: Math.round(snapshot().scroll),
         scrollTriggers: ScrollTrigger.getAll().length,
         canvasCount: document.querySelectorAll("canvas").length,
-        motion: reducedMotion && !forcedMotion ? "reduced" : "full",
+        motionTier,
         heroFallback: Boolean(document.querySelector(".hero-scene .scene-fallback")),
       };
-      metricsRef.current = next;
-      setMetrics(next);
+      window.__debug = next;
+      if (process.env.NODE_ENV === "development") setMetrics(next);
     };
 
     update();
     const timer = window.setInterval(update, 350);
-    window.__debug = () => metricsRef.current ?? {
-      lenis: false,
-      scrollY: 0,
-      scrollTriggers: 0,
-      canvasCount: 0,
-      motion: "reduced",
-      heroFallback: false,
-    };
 
     return () => {
       window.clearInterval(timer);
       delete window.__debug;
     };
-  }, [forcedMotion, isReady, reducedMotion, snapshot]);
+  }, [isReady, motionTier, snapshot]);
 
   if (process.env.NODE_ENV !== "development" || !metrics) return null;
 
   return (
     <aside className="debug-hud" aria-label="Animation runtime diagnostics" aria-live="polite">
       <span>Lenis: {metrics.lenis ? "on" : "off"}</span>
-      <span>Y: {metrics.scrollY}</span>
+      <span>Y: {metrics.lenisScroll}</span>
       <span>Triggers: {metrics.scrollTriggers}</span>
       <span>Canvas: {metrics.canvasCount}</span>
-      <span>Motion: {metrics.motion}</span>
+      <span>Motion: {metrics.motionTier}</span>
     </aside>
   );
 }
