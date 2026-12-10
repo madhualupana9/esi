@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useLenis } from "./SmoothScrollProvider";
 import type { MotionTier } from "@/lib/motion";
-import { heroDebug, heroState } from "@/lib/hero-state";
+import { heroDebug, heroState, type HeroRect } from "@/lib/hero-state";
 
 type DebugSnapshot = {
   lenis: boolean;
@@ -25,6 +25,8 @@ type DebugSnapshot = {
   acCounting: boolean;
   airflowCoverage: number;
   stageGradient: number;
+  acRect: HeroRect | null;
+  acDisplayRect: HeroRect | null;
 };
 
 declare global {
@@ -57,6 +59,8 @@ export function DebugHUD() {
         acCounting: heroState.displayTemp !== heroState.targetTemp,
         airflowCoverage: heroDebug.airflowCoverage,
         stageGradient: heroState.temp,
+        acRect: heroDebug.acRect,
+        acDisplayRect: heroDebug.acDisplayRect,
         heroCanvas: heroDebug.canvas,
         heroTier: heroDebug.tier,
         heroTemp: Math.round(heroState.temp * 100) / 100,

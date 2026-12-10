@@ -2,11 +2,11 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-three/drei";
-import { AdditiveBlending, CanvasTexture, CatmullRomCurve3, Color, Mesh, Vector3 } from "three";
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, Mesh, ShaderMaterial, Vector3 } from "three";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Pause, Play, Wind, Zap } from "lucide-react";
-import type { Group, MeshPhysicalMaterial, Points as PointsObject, PointsMaterial } from "three";
+import { Pause, Play, ShieldCheck, Wind, Zap } from "lucide-react";
+import type { Camera, Group, MeshPhysicalMaterial } from "three";
 import { site } from "@/data/site";
 import { heroScrollProgress } from "@/lib/motion-state";
 import { heroDebug, heroState, setHeroTemperature, type HeroQualityTier } from "@/lib/hero-state";
@@ -34,8 +34,8 @@ function ACDisplay({ value, turbo, flow }: { value: number; turbo: boolean; flow
   const textureRef = useRef<CanvasTexture | null>(null);
   const canvas = useMemo(() => {
     const surface = document.createElement("canvas");
-    surface.width = 512;
-    surface.height = 256;
+    surface.width = 256;
+    surface.height = 96;
     return surface;
   }, []);
   const texture = useMemo(() => {
@@ -53,60 +53,62 @@ function ACDisplay({ value, turbo, flow }: { value: number; turbo: boolean; flow
   useEffect(() => {
     const context = canvas.getContext("2d");
     if (!context) return;
-    context.clearRect(0, 0, 512, 256);
+    context.clearRect(0, 0, 256, 96);
     context.fillStyle = "#071626";
-    context.fillRect(0, 0, 512, 256);
-    context.strokeStyle = "rgba(161,228,255,.34)";
-    context.lineWidth = 5;
-    context.strokeRect(3, 3, 506, 250);
+    context.fillRect(0, 0, 256, 96);
+    context.strokeStyle = "rgba(161,228,255,.38)";
+    context.lineWidth = 2;
+    context.strokeRect(1, 1, 254, 94);
+    context.fillStyle = "rgba(214,250,255,.055)";
+    context.fillRect(4, 4, 248, 9);
     context.fillStyle = "#90edff";
-    context.font = "36px Arial";
-    context.fillText("❄", 28, 56);
-    context.fillStyle = "#65f4ff";
+    context.font = "11px Arial";
+    context.fillText("❄", 15, 28);
+    context.fillStyle = "#7cf3ff";
     context.shadowColor = "#24dfff";
-    context.shadowBlur = 18;
+    context.shadowBlur = 5;
     const digits = turbo ? ["H", "i"] : String(Math.max(0, value)).padStart(2, "0").slice(-2).split("");
     digits.forEach((digit, digitIndex) => {
-      const x = 118 + digitIndex * 142;
+      const x = 50 + digitIndex * 47;
       if (!digitSegments[digit]) {
-        context.font = "bold 118px Arial";
-        context.fillText(digit, x + 14, 184);
+        context.font = "bold 38px Arial";
+        context.fillText(digit, x + 5, 67);
         return;
       }
       const segments = [
-        [x + 20, 48, 76, 15], [x + 99, 63, 15, 66], [x + 99, 143, 15, 66],
-        [x + 20, 207, 76, 15], [x + 2, 143, 15, 66], [x + 2, 63, 15, 66],
-        [x + 20, 127, 76, 15],
+        [x + 8, 13, 26, 4], [x + 35, 17, 4, 25], [x + 35, 49, 4, 25],
+        [x + 8, 74, 26, 4], [x + 4, 49, 4, 25], [x + 4, 17, 4, 25],
+        [x + 8, 43, 26, 4],
       ];
       segments.forEach(([sx, sy, sw, sh], segment) => {
-        context.globalAlpha = digitSegments[digit].includes(segment) ? 1 : 0.07;
+        context.globalAlpha = digitSegments[digit].includes(segment) ? 1 : 0.055;
         context.beginPath();
-        context.roundRect(sx, sy, sw, sh, 8);
+        context.roundRect(sx, sy, sw, sh, 2);
         context.fill();
       });
       context.globalAlpha = 1;
     });
     if (!turbo) {
-      context.font = "bold 32px Arial";
-      context.fillText("°C", 408, 100);
+      context.font = "bold 10px Arial";
+      context.fillText("°C", 151, 37);
       context.fillStyle = "#79eaff";
       for (let index = 0; index < 3; index += 1) {
-        context.globalAlpha = index < Math.ceil(flow * 1.7) ? 0.95 : 0.2;
-        context.fillRect(412 + index * 20, 194 - index * 10, 12, 12 + index * 10);
+        context.globalAlpha = index < Math.ceil(flow * 1.7) ? 0.8 : 0.18;
+        context.fillRect(190 + index * 7, 71 - index * 4, 4, 5 + index * 4);
       }
       context.globalAlpha = 1;
       context.fillStyle = "#81ffc6";
       context.beginPath();
-      context.arc(462, 42, 8, 0, Math.PI * 2);
+      context.arc(239, 14, 3, 0, Math.PI * 2);
       context.fill();
     }
     context.globalAlpha = 1;
     if (textureRef.current) textureRef.current.needsUpdate = true;
   }, [canvas, flow, turbo, value]);
 
-  return <group position={[1.28, 0.055, 0.466]}>
-    <mesh position={[0, 0, -0.012]}><planeGeometry args={[1.24, 0.46]} /><meshBasicMaterial color="#37dfff" transparent opacity={0.2} blending={AdditiveBlending} depthWrite={false} /></mesh>
-    <mesh><planeGeometry args={[1.16, 0.42]} /><meshBasicMaterial map={texture} toneMapped={false} /></mesh>
+  return <group position={[1.02, 0.055, 0.466]}>
+    <mesh position={[0, 0, -0.012]}><planeGeometry args={[0.56, 0.23]} /><meshBasicMaterial color="#37dfff" transparent opacity={0.13} blending={AdditiveBlending} depthWrite={false} /></mesh>
+    <mesh><planeGeometry args={[0.52, 0.19]} /><meshBasicMaterial map={texture} toneMapped={false} /></mesh>
   </group>;
 }
 
@@ -130,38 +132,204 @@ function BrandTexture() {
   return <mesh position={[-0.82, 0.09, 0.412]}><planeGeometry args={[1.64, 0.3]} /><meshBasicMaterial map={texture} transparent toneMapped={false} /></mesh>;
 }
 
+const plumeVertexShader = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const noiseShader = `
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float valueNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p, float octaves) {
+  float total = 0.0;
+  float amplitude = 0.5;
+  float weight = 0.0;
+  for (int octave = 0; octave < 4; octave++) {
+    if (float(octave) >= octaves) break;
+    total += valueNoise(p) * amplitude;
+    weight += amplitude;
+    p = p * 2.03 + vec2(17.1, 9.2);
+    amplitude *= 0.5;
+  }
+  return total / max(weight, 0.001);
+}`;
+
+const plumeFragmentShader = `
+uniform float uTime;
+uniform float uFlow;
+uniform float uSpeed;
+uniform float uTemp;
+uniform float uOctaves;
+uniform vec3 uTempTint;
+varying vec2 vUv;
+${noiseShader}
+void main() {
+  vec2 slot = vec2(0.5, 0.992);
+  vec2 p = vUv - slot;
+  if (p.y > 0.0) discard;
+  float d = max(-p.y, 0.0);
+  float halfWidth = mix(0.055, 0.34, pow(smoothstep(0.0, 0.9, d), 0.72)) * mix(0.82, 1.0, uTemp);
+  float sway = 0.035 * sin(uTime * 0.6 + d * 3.0) + 0.04 * (fbm(vec2(d * 2.0, uTime * 0.15), uOctaves) - 0.5);
+  float lateral = abs(p.x - sway) / halfWidth;
+  vec2 q = vec2(p.x * 3.5, d * 2.4 - uTime * uSpeed);
+  vec2 warp = vec2(fbm(q + vec2(0.0, uTime * 0.1), uOctaves), fbm(q * 1.3 + 4.2, uOctaves));
+  float turbulence = fbm(q + 1.6 * warp, uOctaves);
+  float edge = 1.0 - smoothstep(0.16, 1.12, lateral + 0.34 * (turbulence - 0.5));
+  float core = exp(-d * 2.0);
+  float reveal = smoothstep(0.0, 0.12, uFlow - d * 0.18);
+  float density = edge * (0.22 + 0.72 * smoothstep(0.2, 0.82, turbulence)) * (0.3 + 0.7 * core) * uFlow * reveal;
+  density *= 1.0 + 0.1 * sin(uTime * 0.85);
+  density *= 1.0 - smoothstep(0.64, 0.86, d);
+  vec3 color = mix(vec3(0.78, 0.97, 1.0), vec3(0.22, 0.62, 1.0), smoothstep(0.0, 0.9, d));
+  color = mix(color, uTempTint, 0.15);
+  gl_FragColor = vec4(color * density, density * 0.8);
+}`;
+
+const fogFragmentShader = `
+uniform float uTime;
+uniform float uFlow;
+uniform float uTemp;
+varying vec2 vUv;
+${noiseShader}
+void main() {
+  vec2 p = vec2(vUv.x * 3.8, vUv.y * 0.85 + uTime * 0.025);
+  float roll = fbm(p + vec2(sin(uTime * 0.08) * 0.22, 0.0), 3.0);
+  float edge = smoothstep(0.0, 0.34, vUv.y) * (1.0 - smoothstep(0.68, 1.0, vUv.y));
+  float pool = smoothstep(0.24, 0.78, roll) * edge * uFlow * (0.11 + uTemp * 0.08);
+  vec3 color = mix(vec3(0.38, 0.82, 1.0), vec3(0.78, 0.96, 1.0), roll);
+  gl_FragColor = vec4(color * pool, pool);
+}`;
+
+const puffVertexShader = `
+attribute float aSize;
+uniform float uTime;
+varying float vFade;
+void main() {
+  vec3 drift = position;
+  drift.y -= mod(uTime * 0.12 + position.y * 0.08, 0.55);
+  drift.x += sin(uTime * 0.42 + position.y * 4.0 + position.x * 2.0) * 0.045;
+  vec4 viewPosition = modelViewMatrix * vec4(drift, 1.0);
+  gl_Position = projectionMatrix * viewPosition;
+  gl_PointSize = aSize * (1000.0 / -viewPosition.z);
+  vFade = 0.65 + 0.35 * sin(uTime * 0.5 + position.x * 3.0);
+}`;
+
+const puffFragmentShader = `
+varying float vFade;
+void main() {
+  float radius = length(gl_PointCoord - 0.5) * 2.0;
+  float alpha = (1.0 - smoothstep(0.1, 1.0, radius)) * 0.075 * vFade;
+  gl_FragColor = vec4(vec3(0.56, 0.86, 1.0) * alpha, alpha);
+}`;
+
+const sparkleVertexShader = `
+attribute float aSize;
+uniform float uTime;
+uniform float uFlow;
+uniform float uTemp;
+varying float vAlpha;
+void main() {
+  vec3 drift = position;
+  drift.y -= mod(uTime * 0.08 + position.y * 0.08, 0.4);
+  drift.x += sin(uTime * 0.55 + position.y * 3.1) * 0.025;
+  vec4 viewPosition = modelViewMatrix * vec4(drift, 1.0);
+  gl_Position = projectionMatrix * viewPosition;
+  gl_PointSize = aSize * (1000.0 / -viewPosition.z);
+  vAlpha = uFlow * mix(0.35, 1.0, uTemp) * (0.25 + 0.6 * (1.0 - abs(position.x) * 0.48));
+}`;
+
+const sparkleFragmentShader = `
+varying float vAlpha;
+void main() {
+  vec2 p = abs(gl_PointCoord - 0.5);
+  float crossShape = max(1.0 - smoothstep(0.06, 0.2, p.x), 1.0 - smoothstep(0.06, 0.2, p.y));
+  float core = 1.0 - smoothstep(0.0, 0.16, length(gl_PointCoord - 0.5));
+  float alpha = max(crossShape * 0.24, core) * vAlpha;
+  gl_FragColor = vec4(vec3(0.76, 0.96, 1.0) * alpha, alpha);
+}`;
+
 function Airflow({ reducedMotion, tier, onDegrade }: { reducedMotion: boolean; tier: Exclude<HeroQualityTier, "fallback">; onDegrade: () => void }) {
   const { gl } = useThree();
   const flow = useRef<Group>(null);
+  const plume = useRef<ShaderMaterial>(null);
+  const fog = useRef<ShaderMaterial>(null);
+  const puffsMaterial = useRef<ShaderMaterial>(null);
+  const sparklesMaterial = useRef<ShaderMaterial>(null);
   const coverageBuffer = useRef<Uint8Array | null>(null);
   const coverageSize = useRef({ width: 0, height: 0 });
   const coverageSlot = useRef(-1);
-  const sparkles = useRef<PointsObject>(null);
-  const sparkleMaterial = useRef<PointsMaterial>(null);
   const qualityBuckets = useRef(Array.from({ length: 16 }, () => ({ slot: -1, frames: 0 })));
   const lastDegradeSlot = useRef(-16);
-  const ribbonCount = tier === "high" ? 36 : tier === "medium" ? 26 : 18;
-  const sparkleCount = tier === "high" ? 600 : tier === "medium" ? 300 : 120;
+  const ribbonCount = tier === "high" ? 14 : tier === "medium" ? 10 : 7;
+  const sparkleCount = tier === "high" ? 72 : tier === "medium" ? 46 : 28;
+  const octaves = tier === "high" ? 4 : tier === "medium" ? 3 : 2;
   const curves = useMemo(() => Array.from({ length: ribbonCount }, (_, index) => {
-    const spread = index / (ribbonCount - 1);
-    const startX = -1.42 + spread * 2.84;
-    const drift = (spread - 0.5) * 1.45;
+    const seed = index * 1.713;
+    const startX = Math.sin(seed) * 0.62;
+    const drift = Math.sign(startX || (index % 2 ? 1 : -1)) * (0.28 + Math.abs(startX) * 0.42);
     return new CatmullRomCurve3([
-      new Vector3(startX, -0.02, 0.54),
-      new Vector3(startX + drift * 0.18, -0.48, 0.48),
-      new Vector3(startX + drift * 0.58, -1.22, 0.34),
-      new Vector3(startX + drift, -2.32 - Math.sin(index * 0.7) * 0.2, 0.16),
+      new Vector3(startX * 0.42, -0.24, -0.04),
+      new Vector3(startX * 0.65 + Math.sin(seed + 1) * 0.08, -0.72, -0.02),
+      new Vector3(startX + drift * 0.34, -1.28 + Math.cos(seed) * 0.12, -0.04),
+      new Vector3(startX + drift * 0.76, -1.92 + Math.sin(seed * 2) * 0.16, -0.06),
+      new Vector3(startX + drift, -2.28 + Math.cos(seed * 1.4) * 0.12, -0.05),
     ]);
   }), [ribbonCount]);
-  const sparklePositions = useMemo(() => {
-    const positions = new Float32Array(sparkleCount * 3);
+  const particleGeometry = useMemo(() => {
+    const geometry = new BufferGeometry();
+    const sparklePositions = new Float32Array(sparkleCount * 3);
+    const sparkleSizes = new Float32Array(sparkleCount);
     for (let index = 0; index < sparkleCount; index += 1) {
-      positions[index * 3] = Math.sin(index * 12.9898) * 1.65;
-      positions[index * 3 + 1] = -0.28 - (index % 28) * 0.084;
-      positions[index * 3 + 2] = 0.48 + Math.cos(index * 4.123) * 0.32;
+      const seed = index * 12.9898;
+      const y = -0.34 - (index % 18) * 0.105;
+      const spread = 0.12 + Math.min(1, Math.abs(y) / 2.5) * 0.9;
+      sparklePositions[index * 3] = (Math.sin(seed) * 0.5 + Math.sin(seed * 0.31) * 0.5) * spread;
+      sparklePositions[index * 3 + 1] = y;
+      sparklePositions[index * 3 + 2] = -0.02 + Math.cos(seed * 2.3) * 0.035;
+      sparkleSizes[index] = 0.018 + (index % 4) * 0.005;
     }
-    return positions;
+    geometry.setAttribute("position", new BufferAttribute(sparklePositions, 3));
+    geometry.setAttribute("aSize", new BufferAttribute(sparkleSizes, 1));
+    return geometry;
   }, [sparkleCount]);
+  const puffGeometry = useMemo(() => {
+    const geometry = new BufferGeometry();
+    const count = tier === "high" ? 32 : 24;
+    const positions = new Float32Array(count * 3);
+    const sizes = new Float32Array(count);
+    for (let index = 0; index < count; index += 1) {
+      const seed = index * 8.731;
+      positions[index * 3] = Math.sin(seed) * (0.25 + (index % 5) * 0.13);
+      positions[index * 3 + 1] = -0.55 - (index % 12) * 0.13;
+      positions[index * 3 + 2] = -0.12;
+      sizes[index] = 0.22 + (index % 6) * 0.035;
+    }
+    geometry.setAttribute("position", new BufferAttribute(positions, 3));
+    geometry.setAttribute("aSize", new BufferAttribute(sizes, 1));
+    return geometry;
+  }, [tier]);
+  const plumeUniforms = useMemo(() => ({
+    uTime: { value: 0 }, uFlow: { value: 0 }, uSpeed: { value: 0.65 }, uTemp: { value: 0.43 }, uOctaves: { value: octaves }, uTempTint: { value: new Color("#66dfff") },
+  }), [octaves]);
+  const fogUniforms = useMemo(() => ({ uTime: { value: 0 }, uFlow: { value: 0 }, uTemp: { value: 0.43 } }), []);
+  const puffUniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+  const sparkleUniforms = useMemo(() => ({ uTime: { value: 0 }, uFlow: { value: 0 }, uTemp: { value: 0.43 } }), []);
+
+  useEffect(() => () => {
+    particleGeometry.dispose();
+    puffGeometry.dispose();
+  }, [particleGeometry, puffGeometry]);
 
   useFrame(({ clock }) => {
     const time = clock.elapsedTime;
@@ -173,7 +341,7 @@ function Airflow({ reducedMotion, tier, onDegrade }: { reducedMotion: boolean; t
     }
     bucket.frames += 1;
     heroDebug.frames += 1;
-    if (time >= 7 && currentSlot % 4 === 3) {
+    if (time >= 3 && currentSlot % 4 === 3) {
       let sampledFrames = 0;
       for (let offset = 0; offset < 16; offset += 1) {
         const sample = qualityBuckets.current[(currentSlot - offset + 1600) % 16];
@@ -209,47 +377,56 @@ function Airflow({ reducedMotion, tier, onDegrade }: { reducedMotion: boolean; t
         coverageSlot.current = currentSlot;
       }
     }
-    const turboMultiplier = heroState.turbo ? 2 : 1;
-    const intensity = Math.min(1.25, heroState.flow * turboMultiplier);
+    const coolness = heroState.temp;
+    const turbo = heroState.turbo ? 1.5 : 1;
+    const flowAmount = Math.min(1.5, heroState.flow * turbo);
+    const tempTint = new Color("#66dfff").lerp(new Color("#b4efff"), coolness);
+    if (plume.current) {
+      plume.current.uniforms.uTime.value = time;
+      plume.current.uniforms.uFlow.value = flowAmount;
+      plume.current.uniforms.uSpeed.value = (reducedMotion ? 0.25 : 0.52 + coolness * 0.72) * turbo;
+      plume.current.uniforms.uTemp.value = coolness;
+      (plume.current.uniforms.uTempTint.value as Color).copy(tempTint);
+    }
+    if (fog.current) {
+      fog.current.uniforms.uTime.value = time;
+      fog.current.uniforms.uFlow.value = flowAmount;
+      fog.current.uniforms.uTemp.value = coolness;
+    }
+    if (puffsMaterial.current) puffsMaterial.current.uniforms.uTime.value = time;
+    if (sparklesMaterial.current) {
+      sparklesMaterial.current.uniforms.uTime.value = time;
+      sparklesMaterial.current.uniforms.uFlow.value = flowAmount;
+      sparklesMaterial.current.uniforms.uTemp.value = coolness;
+    }
     if (flow.current) {
-      flow.current.rotation.z = Math.sin(time * (reducedMotion ? 0.24 : 0.42) * turboMultiplier) * (heroState.turbo ? 0.045 : 0.025);
-      flow.current.position.y = Math.sin(time * (reducedMotion ? 0.3 : 0.72)) * 0.025 + heroScrollProgress.current * -0.025;
-      for (const child of flow.current.children) {
-        if (!(child instanceof Mesh)) continue;
-        const material = child.material;
-        if (Array.isArray(material) || !("opacity" in material)) continue;
-        if (child.userData.ribbon) {
-          child.visible = indexIsActive(child.userData.index as number, ribbonCount, heroState.temp);
-          material.opacity = Number(child.userData.baseOpacity) * intensity;
-        } else if (child.userData.airSheet) {
-          material.opacity = Number(child.userData.baseOpacity) * intensity;
-        }
+      flow.current.rotation.z = Math.sin(time * (reducedMotion ? 0.18 : 0.34) * turbo) * (heroState.turbo ? 0.04 : 0.022);
+      flow.current.position.y = Math.sin(time * (reducedMotion ? 0.24 : 0.58)) * 0.018 + heroScrollProgress.current * -0.02;
+      for (let index = 0; index < ribbonCount; index += 1) {
+        const line = flow.current.children[index + 2];
+        if (line) line.visible = indexIsActive(index, ribbonCount, coolness);
       }
     }
-    if (sparkles.current) {
-      const speed = (reducedMotion ? 0.045 : 0.075) * turboMultiplier;
-      sparkles.current.rotation.y = Math.sin(time * 0.2) * 0.09;
-      sparkles.current.position.y = (time * speed) % 0.32;
-    }
-    if (sparkleMaterial.current) sparkleMaterial.current.opacity = Math.min(1, heroState.flow * (0.3 + heroState.temp * 0.48) * (heroState.turbo ? 1.5 : 1));
   });
 
   return <group ref={flow}>
-    <mesh position={[0, -1.37, 0.02]} userData={{ airSheet: true, baseOpacity: 0.31 }}>
-      <cylinderGeometry args={[0.38, 1.66, 2.76, 48, 1, true]} />
-      <meshBasicMaterial color="#42dfff" transparent opacity={0.31} blending={AdditiveBlending} depthWrite={false} side={2} />
+    <mesh position={[0, -1.84, -0.22]} renderOrder={0}>
+      <planeGeometry args={[4.8, 3.25]} />
+      <shaderMaterial ref={plume} uniforms={plumeUniforms} vertexShader={plumeVertexShader} fragmentShader={plumeFragmentShader} transparent blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
     </mesh>
-    <mesh position={[0, -1.42, 0.015]} userData={{ airSheet: true, baseOpacity: 0.13 }}>
-      <cylinderGeometry args={[0.32, 1.4, 2.65, 40, 1, true]} />
-      <meshBasicMaterial color="#9cf8ff" transparent opacity={0.13} blending={AdditiveBlending} depthWrite={false} side={2} />
+    <mesh position={[0, -2.47, -0.14]} renderOrder={1}>
+      <planeGeometry args={[4.5, 0.56]} />
+      <shaderMaterial ref={fog} uniforms={fogUniforms} vertexShader={plumeVertexShader} fragmentShader={fogFragmentShader} transparent blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
     </mesh>
-    {curves.map((curve, index) => <mesh key={index} userData={{ ribbon: true, index, baseOpacity: index % 4 === 0 ? 0.82 : 0.57 }}>
-      <tubeGeometry args={[curve, 72, index % 4 === 0 ? 0.024 : 0.014, 6, false]} />
-      <meshBasicMaterial color={index % 4 === 0 ? "#e8ffff" : index % 2 ? "#7df3ff" : "#38bdf8"} transparent opacity={index % 4 === 0 ? 0.82 : 0.57} blending={AdditiveBlending} depthWrite={false} />
+    {curves.map((curve, index) => <mesh key={index} renderOrder={2}>
+      <tubeGeometry args={[curve, 44, index % 4 === 0 ? 0.012 : 0.007, 5, false]} />
+      <meshBasicMaterial color={index % 3 === 0 ? "#e8ffff" : index % 2 ? "#7df3ff" : "#38bdf8"} transparent opacity={index % 4 === 0 ? 0.46 : 0.3} blending={AdditiveBlending} depthWrite={false} />
     </mesh>)}
-    <points ref={sparkles}>
-      <bufferGeometry><bufferAttribute attach="attributes-position" args={[sparklePositions, 3]} /></bufferGeometry>
-      <pointsMaterial ref={sparkleMaterial} color="#e7fdff" size={0.047} transparent opacity={0.55} depthWrite={false} sizeAttenuation blending={AdditiveBlending} />
+    <points geometry={puffGeometry} renderOrder={3}>
+      <shaderMaterial ref={puffsMaterial} uniforms={puffUniforms} vertexShader={puffVertexShader} fragmentShader={puffFragmentShader} transparent blending={AdditiveBlending} depthWrite={false} />
+    </points>
+    <points geometry={particleGeometry} renderOrder={4}>
+      <shaderMaterial ref={sparklesMaterial} uniforms={sparkleUniforms} vertexShader={sparkleVertexShader} fragmentShader={sparkleFragmentShader} transparent blending={AdditiveBlending} depthWrite={false} />
     </points>
   </group>;
 }
@@ -258,7 +435,23 @@ function indexIsActive(index: number, count: number, coolness: number) {
   return index / count < 0.55 + coolness * 0.45;
 }
 
+function projectedRect(points: Vector3[], camera: Camera, canvas: HTMLCanvasElement) {
+  const bounds = canvas.getBoundingClientRect();
+  const projected = points.map((point) => point.clone().project(camera));
+  const left = Math.min(...projected.map((point) => point.x));
+  const right = Math.max(...projected.map((point) => point.x));
+  const top = Math.max(...projected.map((point) => point.y));
+  const bottom = Math.min(...projected.map((point) => point.y));
+  return {
+    x: bounds.left + (left + 1) * bounds.width / 2,
+    y: bounds.top + (1 - top) * bounds.height / 2,
+    width: (right - left) * bounds.width / 2,
+    height: (top - bottom) * bounds.height / 2,
+  };
+}
+
 function ACUnit({ reducedMotion, tier, onToggle, onDegrade, displayTemp }: { reducedMotion: boolean; tier: Exclude<HeroQualityTier, "fallback">; onToggle: () => void; onDegrade: () => void; displayTemp: number }) {
+  const { camera, gl } = useThree();
   const unit = useRef<Group>(null);
   const flap = useRef<Mesh>(null);
   const target = useRef({ x: 0, y: 0 });
@@ -270,13 +463,17 @@ function ACUnit({ reducedMotion, tier, onToggle, onDegrade, displayTemp }: { red
     const ease = Math.min(1, delta * 3.5);
     unit.current.rotation.y += (target.current.y + scroll * 0.1 - unit.current.rotation.y) * ease;
     unit.current.rotation.x += (target.current.x - scroll * 0.04 - unit.current.rotation.x) * ease;
-    unit.current.position.y = 0.62 + Math.sin(state.clock.elapsedTime * (reducedMotion ? 0.1 : 0.55)) * (reducedMotion ? 0.008 : 0.025);
+    unit.current.position.y = 0.98 + Math.sin(state.clock.elapsedTime * (reducedMotion ? 0.1 : 0.55)) * (reducedMotion ? 0.008 : 0.025);
     unit.current.rotation.z = Math.sin(state.clock.elapsedTime * (reducedMotion ? 0.12 : 0.38)) * (reducedMotion ? 0.003 : 0.008);
     if (flap.current) flap.current.rotation.x = -heroState.flap * 0.38 + (reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.4) * 0.02);
     if (ledMaterial.current) {
       ledMaterial.current.emissiveIntensity = heroState.power * (0.48 + (Math.sin(state.clock.elapsedTime * 2.2) + 1) * 0.08);
       ledMaterial.current.emissive.copy(coolLedColor).lerp(warmLedColor, 1 - heroState.temp);
     }
+    const acCorners = [-1, 1].flatMap((horizontal) => [-1, 1].map((vertical) => unit.current!.localToWorld(new Vector3(horizontal * 1.925 * 0.72, vertical * 0.39 * 0.9, 0.45))));
+    const displayCorners = [-1, 1].flatMap((horizontal) => [-1, 1].map((vertical) => unit.current!.localToWorld(new Vector3((1.02 + horizontal * 0.26) * 0.72, (0.055 + vertical * 0.095) * 0.9, 0.466))));
+    heroDebug.acRect = projectedRect(acCorners, camera, gl.domElement);
+    heroDebug.acDisplayRect = projectedRect(displayCorners, camera, gl.domElement);
   });
 
   return <group
@@ -346,12 +543,11 @@ class SceneErrorBoundary extends Component<{ children: ReactNode; fallback: Reac
   }
 }
 
-function updateHeroPresentation(hero: HTMLElement | null, temperatureChip: HTMLElement | null) {
+function updateHeroPresentation(hero: HTMLElement | null) {
   if (hero) {
     hero.style.setProperty("--hero-temp", String(heroState.temp));
     hero.style.setProperty("--hero-flow", String(heroState.flow));
   }
-  if (temperatureChip) temperatureChip.textContent = `${heroState.displayTemp}°C`;
 }
 
 function flowForCoolness(coolness: number) {
@@ -378,7 +574,6 @@ export default function HeroScene() {
   const [tier, setTier] = useState<Exclude<HeroQualityTier, "fallback">>(initialQuality);
   const [temperatureSignal, setTemperatureSignal] = useState<"up" | "down" | "">("");
   const stageRef = useRef<HTMLDivElement>(null);
-  const temperatureChipRef = useRef<HTMLSpanElement>(null);
   const temperatureRef = useRef(24);
   const displayRef = useRef(24);
   const pausedRef = useRef(false);
@@ -404,7 +599,7 @@ export default function HeroScene() {
         displayRef.current += step;
         heroState.displayTemp = displayRef.current;
         setDisplayTemperature(displayRef.current);
-        updateHeroPresentation(stageRef.current?.closest<HTMLElement>(".hero") ?? null, temperatureChipRef.current);
+        updateHeroPresentation(stageRef.current?.closest<HTMLElement>(".hero") ?? null);
       }, [], (stepMs * index) / 1000);
     }
     countTweenRef.current = count;
@@ -437,15 +632,15 @@ export default function HeroScene() {
     const probe = document.createElement("canvas");
     const supported = Boolean(probe.getContext("webgl2") || probe.getContext("webgl") || probe.getContext("experimental-webgl"));
     if (!forceFallback && supported) return;
-    setFallback(true);
+    const fallbackFrame = window.requestAnimationFrame(() => setFallback(true));
     heroDebug.canvas = false;
     heroDebug.tier = "fallback";
     if (process.env.NODE_ENV === "development") console.info("Hero CSS fallback selected by motion preferences, URL override, or WebGL support.");
+    return () => window.cancelAnimationFrame(fallbackFrame);
   }, [motionTier]);
 
   useEffect(() => {
     const hero = stageRef.current?.closest<HTMLElement>(".hero") ?? null;
-    const chip = temperatureChipRef.current;
     heroState.targetTemp = 24;
     if (motionTier === "none") {
       heroState.temp = (30 - 24) / 14;
@@ -454,7 +649,7 @@ export default function HeroScene() {
       heroState.flow = 1;
       heroState.flap = 0.7;
       window.requestAnimationFrame(() => setDisplayTemperature(24));
-      updateHeroPresentation(hero, chip);
+      updateHeroPresentation(hero);
       return;
     }
 
@@ -467,8 +662,8 @@ export default function HeroScene() {
     heroState.displayTemp = 34;
     displayRef.current = 34;
     window.requestAnimationFrame(() => setDisplayTemperature(34));
-    updateHeroPresentation(hero, chip);
-    const timeline = gsap.timeline({ onUpdate: () => updateHeroPresentation(hero, chip) });
+    updateHeroPresentation(hero);
+    const timeline = gsap.timeline({ onUpdate: () => updateHeroPresentation(hero) });
     timelineRef.current = timeline;
     timeline.to(heroState, { power: 1, flap: 0.7, duration: lite ? 0.28 : 0.62, ease: "elastic.out(1, 0.65)" }, lite ? 0.22 : 0.9);
     timeline.to(heroState, { flow: 1, duration: lite ? 0.5 : 0.9, ease: "power2.out" }, lite ? 0.42 : 1.15);
@@ -478,7 +673,7 @@ export default function HeroScene() {
     timeline.eventCallback("onComplete", () => {
       heroState.temp = (30 - 24) / 14;
       heroState.flow = 1;
-      updateHeroPresentation(hero, chip);
+      updateHeroPresentation(hero);
     });
     timeline.paused(pausedRef.current || document.visibilityState !== "visible");
     return () => {
@@ -552,7 +747,7 @@ export default function HeroScene() {
       flap: Math.min(1, Math.max(0, targetFlap + flapNudge)),
       duration: 0.6,
       ease: "power2.out",
-      onUpdate: () => updateHeroPresentation(hero, temperatureChipRef.current),
+      onUpdate: () => updateHeroPresentation(hero),
       onComplete: () => { heroState.flap = targetFlap; },
     });
     if (announcementRef.current) window.clearTimeout(announcementRef.current);
@@ -597,15 +792,9 @@ export default function HeroScene() {
       </SceneErrorBoundary>
     </div>}
     {fallback && <SceneFallback displayTemp={displayTemperature} />}
-    <svg className="hero-connectors" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M130 190 C250 205 300 220 390 255" />
-      <path d="M865 205 C770 215 720 225 640 255" />
-      <path d="M165 350 C260 345 310 330 390 300" />
-    </svg>
     <div className="hero-scene-chips" aria-label="Service highlights">
-      <span className="hero-temperature-chip" ref={temperatureChipRef}>{displayTemperature}°C</span>
-      <span>Same-day service</span>
-      <span>90-day warranty</span>
+      <span className="hero-chip hero-chip--warranty"><ShieldCheck size={14} aria-hidden="true" />90-day warranty</span>
+      <span className="hero-chip hero-chip--service"><Wind size={14} aria-hidden="true" />Same-day service</span>
     </div>
     <div className="hero-control-dock">
       <div className="hero-temperature-inputs">
